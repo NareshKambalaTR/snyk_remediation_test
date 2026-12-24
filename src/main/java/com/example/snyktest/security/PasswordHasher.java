@@ -13,8 +13,8 @@ public final class PasswordHasher {
 
     public static String hash(String password) {
         try {
-            // VULNERABLE: MD5 is not suitable for password hashing.
-            MessageDigest digest = MessageDigest.getInstance("MD5");
+            // FIXED: Use SHA-256 instead of insecure MD5 for password hashing.
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(password.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException error) {
             throw new IllegalStateException(error);

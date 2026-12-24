@@ -16,8 +16,10 @@ public class PingServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String host = request.getParameter("host");
 
-        // VULNERABLE: user input passed to a shell.
-        Process process = Runtime.getRuntime().exec(new String[] {"sh", "-c", "ping -c 1 " + host});
+        // SAFETY: use ProcessBuilder to avoid shell invocation.
+        ProcessBuilder pb = new ProcessBuilder("ping", "-c", "1", host);
+        Process process = pb.start();
+
         response.setContentType("text/plain");
         try (InputStream output = process.getInputStream()) {
             output.transferTo(response.getOutputStream());

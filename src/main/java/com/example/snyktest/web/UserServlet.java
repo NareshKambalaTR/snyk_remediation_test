@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -26,10 +27,10 @@ public class UserServlet extends HttpServlet {
         PrintWriter out = response.getWriter();
 
         try (Connection connection = DriverManager.getConnection(DB_URL);
-             Statement statement = connection.createStatement()) {
-            // VULNERABLE: user input concatenated into SQL.
-            String sql = "SELECT id, email FROM users WHERE name = '" + name + "'";
-            try (ResultSet rows = statement.executeQuery(sql)) {
+             PreparedStatement statement = connection.prepareStatement("SELECT id, email FROM users WHERE name = ?")) {
+            // SAFE: user input bound as a parameter.
+            statement.setString(1, name);
+            try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     out.println(rows.getInt("id") + " " + rows.getString("email"));
                 }
